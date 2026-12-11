@@ -1,0 +1,679 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NASA Weather Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #f1f5f9;
+            color: #1e293b;
+        }
+
+        /* Navbar */
+        .navbar {
+            background: #0f172a;
+            color: white;
+            padding: 18px 5%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 22px;
+            font-weight: bold;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 25px;
+            list-style: none;
+        }
+
+        .nav-links a {
+            color: #cbd5e1;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .nav-links a:hover,
+        .nav-links a.active {
+            color: white;
+        }
+
+        .logout {
+            background: #dc2626;
+            padding: 9px 15px;
+            border-radius: 6px;
+            color: white !important;
+        }
+
+        /* Main */
+        .container {
+            width: 90%;
+            max-width: 1400px;
+            margin: 35px auto;
+        }
+
+        .welcome {
+            margin-bottom: 25px;
+        }
+
+        .welcome h1 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .welcome p {
+            color: #64748b;
+        }
+
+        /* Filters */
+        .filter-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+        }
+
+        .filter-section h2 {
+            margin-bottom: 20px;
+            font-size: 19px;
+        }
+
+        .filters {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+            gap: 18px;
+            align-items: end;
+        }
+
+        .filter-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: bold;
+            color: #475569;
+            margin-bottom: 8px;
+        }
+
+        .filter-group select,
+        .filter-group input {
+            width: 100%;
+            padding: 11px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            font-size: 14px;
+            background: white;
+        }
+
+        button {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 14px;
+        }
+
+        .reset-btn {
+            background: #dc2626;
+            color: white;
+        }
+
+        .reset-btn:hover {
+            background: #b91c1c;
+        }
+
+        /* Summary cards */
+        .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+            gap: 18px;
+            margin-bottom: 25px;
+        }
+
+        .card {
+            background: white;
+            padding: 22px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+            border-left: 4px solid #2563eb;
+        }
+
+        .card h3 {
+            font-size: 14px;
+            color: #64748b;
+            margin-bottom: 12px;
+        }
+
+        .card p {
+            font-size: 25px;
+            font-weight: bold;
+        }
+
+        /* Table */
+        .table-section {
+            background: white;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.04);
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .table-header h2 {
+            font-size: 20px;
+        }
+
+        .table-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .search,
+        .sort-select {
+            padding: 10px 13px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            outline: none;
+        }
+
+        .table-wrapper {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 14px;
+            text-align: left;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 13px;
+        }
+
+        th {
+            background: #f8fafc;
+            color: #475569;
+        }
+
+        tbody tr:hover {
+            background: #eff6ff;
+        }
+
+        .record-info {
+            margin-bottom: 15px;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 25px;
+            color: #dc2626;
+        }
+
+        footer {
+            text-align: center;
+            padding: 25px;
+            color: #64748b;
+            font-size: 13px;
+        }
+
+        @media(max-width: 700px) {
+            .navbar {
+                flex-direction: column;
+                gap: 18px;
+            }
+
+            .nav-links {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+
+            .table-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+
+        <div class="logo">
+            🌍 NASA Weather
+        </div>
+
+        <ul class="nav-links">
+            <li><a href="#" class="active">Dashboard</a></li>
+            <li><a href="{{ url_for('weather') }}">Weather Data</a></li>
+            <li><a href="#">Analytics</a></li>
+            <li><a href="#">Profile</a></li>
+            <li><a href="{{ url_for('login') }}" class="logout">Logout</a></li>
+        </ul>
+
+    </nav>
+
+
+    <div class="container">
+
+        <div class="welcome">
+            <h1>Weather Dashboard</h1>
+            <p>Explore and analyse NASA POWER weather records.</p>
+        </div>
+
+
+        <!-- FILTER SECTION -->
+        <div class="filter-section">
+
+            <h2>🔍 Filter Weather Data</h2>
+
+            <div class="filters">
+
+                <div class="filter-group">
+                    <label>Select Year</label>
+                    <select id="yearFilter">
+                        <option value="">All Years</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Select Month</label>
+                    <select id="monthFilter">
+                        <option value="">All Months</option>
+                    </select>
+                </div>
+
+                <div class="filter-group">
+                    <label>Start Date</label>
+                    <input type="date" id="startDate" min="{{ dat[0].date if dat }}" max="{{ dat[-1].date if dat }}">
+                </div>
+
+                <div class="filter-group">
+                    <label>End Date</label>
+                    <input type="date" id="endDate" min="{{ dat[0].date if dat }}" max="{{ dat[-1].date if dat }}">
+                </div>
+
+                <div class="filter-group">
+                    <label>Apply Filters</label>
+                    <button onclick="applyFilters()" style="background:#2563eb;color:white;width:100%">
+                        Apply
+                    </button>
+                </div>
+
+                <div class="filter-group">
+                    <label>Reset Filters</label>
+                    <button class="reset-btn" onclick="resetFilters()" style="width:100%">
+                        Reset
+                    </button>
+                </div>
+
+            </div>
+
+        </div>
+
+
+        <!-- SUMMARY CARDS -->
+        <div class="cards">
+
+            <div class="card">
+                <h3>Average Temperature</h3>
+                <p id="avgTemp">-- °C</p>
+            </div>
+
+            <div class="card">
+                <h3>Average Humidity</h3>
+                <p id="avgHumidity">-- %</p>
+            </div>
+
+            <div class="card">
+                <h3>Total Rainfall</h3>
+                <p id="totalRainfall">-- mm</p>
+            </div>
+
+            <div class="card">
+                <h3>Average Wind Speed</h3>
+                <p id="avgWind">-- m/s</p>
+            </div>
+
+        </div>
+
+
+        <!-- WEATHER TABLE -->
+        <div class="table-section">
+
+            <div class="table-header">
+
+                <h2>Weather Records</h2>
+
+                <div class="table-controls">
+
+                    <input
+                        type="text"
+                        id="searchInput"
+                        class="search"
+                        placeholder="Search records..."
+                    >
+
+                    <select id="sortFilter" class="sort-select">
+                        <option value="date-desc">Newest First</option>
+                        <option value="date-asc">Oldest First</option>
+                        <option value="temp-desc">Highest Temperature</option>
+                        <option value="rain-desc">Highest Rainfall</option>
+                    </select>
+
+                </div>
+
+            </div>
+
+            <div class="record-info" id="recordInfo"></div>
+
+            <div class="table-wrapper">
+
+                <table id="weatherTable">
+
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Temperature</th>
+                            <th>Humidity</th>
+                            <th>Rainfall</th>
+                            <th>Wind Speed</th>
+                            <th>Pressure</th>
+                            <th>Solar Radiation</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for data in dat %}
+
+                        <tr
+                            data-date="{{ data.date }}"
+                            data-temp="{{ data.T2M }}"
+                            data-humidity="{{ data.RH2M }}"
+                            data-rain="{{ data.PRECTOTCORR }}"
+                            data-wind="{{ data.WS2M }}"
+                        >
+
+                            <td>{{ data.date }}</td>
+                            <td>{{ data.T2M }} °C</td>
+                            <td>{{ data.RH2M }} %</td>
+                            <td>{{ data.PRECTOTCORR }} mm</td>
+                            <td>{{ data.WS2M }} m/s</td>
+                            <td>{{ data.PS }} kPa</td>
+                            <td>{{ data.ALLSKY_SFC_SW_DWN }}</td>
+
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+                <div class="no-data" id="noData" style="display:none">
+                    No weather records found for the selected filters.
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+
+    <footer>
+        NASA POWER API | Weather Analytics Dashboard
+    </footer>
+
+
+    <script>
+
+        const table = document.getElementById("weatherTable");
+        const tbody = table.querySelector("tbody");
+
+        // Store original records
+        const allRows = Array.from(tbody.querySelectorAll("tr"));
+
+        const yearFilter = document.getElementById("yearFilter");
+        const monthFilter = document.getElementById("monthFilter");
+        const startDate = document.getElementById("startDate");
+        const endDate = document.getElementById("endDate");
+        const searchInput = document.getElementById("searchInput");
+        const sortFilter = document.getElementById("sortFilter");
+
+
+        // Populate Year Filter
+        const years = [...new Set(
+            allRows.map(row => row.dataset.date.substring(0, 4))
+        )].sort();
+
+        years.forEach(year => {
+
+            const option = document.createElement("option");
+
+            option.value = year;
+            option.textContent = year;
+
+            yearFilter.appendChild(option);
+
+        });
+
+
+        // Populate Month Filter
+        const months = [
+            "January", "February", "March",
+            "April", "May", "June",
+            "July", "August", "September",
+            "October", "November", "December"
+        ];
+
+        months.forEach((month, index) => {
+
+            const option = document.createElement("option");
+
+            option.value = String(index + 1).padStart(2, "0");
+            option.textContent = month;
+
+            monthFilter.appendChild(option);
+
+        });
+
+
+        // Apply filters
+        function applyFilters() {
+
+            const year = yearFilter.value;
+            const month = monthFilter.value;
+
+            const start = startDate.value;
+            const end = endDate.value;
+
+            const search = searchInput.value.toLowerCase();
+
+            if (start && end && start > end) {
+                alert("Start date cannot be later than end date.");
+                return;
+            }
+
+            let filteredRows = allRows.filter(row => {
+
+                const date = row.dataset.date;
+
+                const rowYear = date.substring(0, 4);
+                const rowMonth = date.substring(5, 7);
+
+                const matchesYear = !year || rowYear === year;
+
+                const matchesMonth = !month || rowMonth === month;
+
+                const matchesStart = !start || date >= start;
+
+                const matchesEnd = !end || date <= end;
+
+                const matchesSearch =
+                    row.innerText.toLowerCase().includes(search);
+
+                return (
+                    matchesYear &&
+                    matchesMonth &&
+                    matchesStart &&
+                    matchesEnd &&
+                    matchesSearch
+                );
+
+            });
+
+
+            // Sorting
+            const sort = sortFilter.value;
+
+            filteredRows.sort((a, b) => {
+
+                if (sort === "date-desc") {
+                    return b.dataset.date.localeCompare(a.dataset.date);
+                }
+
+                if (sort === "date-asc") {
+                    return a.dataset.date.localeCompare(b.dataset.date);
+                }
+
+                if (sort === "temp-desc") {
+                    return Number(b.dataset.temp) - Number(a.dataset.temp);
+                }
+
+                if (sort === "rain-desc") {
+                    return Number(b.dataset.rain) - Number(a.dataset.rain);
+                }
+
+            });
+
+
+            // Display filtered records
+            tbody.innerHTML = "";
+
+            filteredRows.forEach(row => {
+                tbody.appendChild(row);
+            });
+
+
+            // Show empty message
+            document.getElementById("noData").style.display =
+                filteredRows.length === 0 ? "block" : "none";
+
+            table.style.display =
+                filteredRows.length === 0 ? "none" : "table";
+
+
+            // Update record count
+            document.getElementById("recordInfo").textContent =
+                `Showing ${filteredRows.length} of ${allRows.length} records`;
+
+
+            // Update summary cards
+            updateSummary(filteredRows);
+
+        }
+
+
+        // Calculate summary statistics
+        function updateSummary(rows) {
+
+            const count = rows.length;
+
+            if (count === 0) {
+
+                document.getElementById("avgTemp").textContent = "-- °C";
+                document.getElementById("avgHumidity").textContent = "-- %";
+                document.getElementById("totalRainfall").textContent = "-- mm";
+                document.getElementById("avgWind").textContent = "-- m/s";
+
+                return;
+            }
+
+            const sum = (key) =>
+                rows.reduce((total, row) =>
+                    total + Number(row.dataset[key]), 0
+                );
+
+            const avgTemp = sum("temp") / count;
+            const avgHumidity = sum("humidity") / count;
+            const totalRain = sum("rain");
+            const avgWind = sum("wind") / count;
+
+            document.getElementById("avgTemp").textContent =
+                avgTemp.toFixed(2) + " °C";
+
+            document.getElementById("avgHumidity").textContent =
+                avgHumidity.toFixed(2) + " %";
+
+            document.getElementById("totalRainfall").textContent =
+                totalRain.toFixed(2) + " mm";
+
+            document.getElementById("avgWind").textContent =
+                avgWind.toFixed(2) + " m/s";
+
+        }
+
+
+        // Reset all filters
+        function resetFilters() {
+
+            yearFilter.value = "";
+            monthFilter.value = "";
+            startDate.value = "";
+            endDate.value = "";
+            searchInput.value = "";
+            sortFilter.value = "date-desc";
+
+            applyFilters();
+
+        }
+
+
+        // Automatic filtering when controls change
+        yearFilter.addEventListener("change", applyFilters);
+        monthFilter.addEventListener("change", applyFilters);
+
+        startDate.addEventListener("change", applyFilters);
+        endDate.addEventListener("change", applyFilters);
+
+        searchInput.addEventListener("input", applyFilters);
+        sortFilter.addEventListener("change", applyFilters);
+
+
+        // Initial dashboard display
+        applyFilters();
+
+    </script>
+
+</body>
+</html>
