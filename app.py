@@ -54,7 +54,8 @@ def login():
         email = request.form['email']
         password = request.form['password']
 
-        conn=psycopg2.connect(DATABASE_URL,sslmode="require")
+        conn = sqlite3.connect("users.db")
+        conn.row_factory = sqlite3.Row
 
         cur = conn.cursor()
 
