@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, url_for, jsonify
+from flask import Flask, render_template, request, redirect, url_for, jsonify, session
 import sqlite3
 import psycopg2
 import os
@@ -29,6 +29,9 @@ def get_weather_data():
 
 @app.route("/weather")
 def weather():
+    if 'user_id' not in session:
+        return redirect(url_for('home'))
+     
     return render_template("weather_data.html")
 
 
@@ -70,6 +73,9 @@ def login():
 
         if user:
 
+            session['user_id'] = user[0]
+            session['email'] = user[2]
+
             dat = get_weather_data()
 
             return render_template(
@@ -83,8 +89,10 @@ def login():
 
     return render_template('index.html',msg=message)
 
-
-
+@app.route('/logout')
+def logout():
+    session.clear()
+    return render_template("index.html")
 
 
 @app.route('/signup', methods=['GET', 'POST'])
