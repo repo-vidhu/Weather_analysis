@@ -1,10 +1,11 @@
 from flask import Flask, render_template, request, redirect, url_for, jsonify
 import sqlite3
 import psycopg2
+import os
+
 
 app=Flask(__name__)
-
-DATABASE_URL = "postgresql://db1_bop7_user:ifwmYSn8mRZHov2z1RMVXfetfSCCxzzH@dpg-dcduhm6k1f9s739vdu6g-a/db1_bop7"
+DATABASE_URL = os.environ.get("DATABASE_URL")
 
 
 def get_weather_data():
