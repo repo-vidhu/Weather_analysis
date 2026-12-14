@@ -92,7 +92,7 @@ def signup():
         cur=conn.cursor()
         email=request.form['email']
         password=request.form['password']
-        cur.execute("""INSERT INTO users (username, email, password) VALUES (%s, %s) RETURNING id;""", ( email, password))
+        cur.execute("""INSERT INTO users (email, password) VALUES (%s, %s) RETURNING id;""", ( email, password))
         conn.commit()
         conn.close()
         return redirect(url_for('home'))
