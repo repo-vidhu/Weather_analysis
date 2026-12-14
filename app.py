@@ -48,7 +48,7 @@ def home():
 
 @app.route('/login', methods=['GET', 'POST'])
 def login():
-
+    msg=""
     if request.method == 'POST':
 
         email = request.form['email']
@@ -75,10 +75,12 @@ def login():
                 'dashboard.html',
                 dat=dat
             )
+        else:
+            message="Invalid User "
 
-        return redirect(url_for('home'))
+        
 
-    return render_template('index.html')
+    return render_template('index.html',msg=message)
 
 
 
