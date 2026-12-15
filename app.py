@@ -89,11 +89,11 @@ def login():
                 dat=dat
             )
         else:
-            message="Invalid User "
+            msg="Invalid User "      # FIX 1: was "message" (undefined on GET)
 
         
 
-    return render_template('index.html',msg=message)
+    return render_template('index.html',msg=msg)   # FIX 2: pass msg
 
 @app.route('/logout')
 def logout():
@@ -121,7 +121,3 @@ def signup():
 if __name__ == '__main__':
 
     app.run(debug=True)
-
-
-
-
